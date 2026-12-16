@@ -1,0 +1,101 @@
+{
+  "storeName": "DesiCart Electronics & Lifestyle",
+  "orders": [
+    {
+      "order_id": "ORD-101",
+      "customer_name": "Aarav Sharma",
+      "phone_number": "+910000000101",
+      "item_name": "DesiPods Pro ANC Earbuds",
+      "amount_inr": 2499,
+      "payment_method": "UPI Prepaid",
+      "status": "delivered",
+      "courier": "Delhivery Express",
+      "tracking_id": "DLV99281726",
+      "ordered_at": "2026-12-10T10:15:00+05:30",
+      "eta": "2026-12-13",
+      "delivery_city": "Bengaluru",
+      "notes": "Marked delivered at security gate on Dec 13, 4:10 PM"
+    },
+    {
+      "order_id": "ORD-102",
+      "customer_name": "Priya Verma",
+      "phone_number": "+910000000102",
+      "item_name": "Vastra SmartWatch Neo",
+      "amount_inr": 3299,
+      "payment_method": "Cash on Delivery",
+      "status": "delayed",
+      "courier": "BlueDart Surface",
+      "tracking_id": "BD77192834",
+      "ordered_at": "2026-12-11T14:30:00+05:30",
+      "eta": "2026-12-17",
+      "delivery_city": "Lucknow",
+      "notes": "Delayed 1 day at Jaipur hub due to fog"
+    },
+    {
+      "order_id": "ORD-103",
+      "customer_name": "Rohan Gupta",
+      "phone_number": "+910000000103",
+      "item_name": "MagCharge 20W Fast Adapter + Cable",
+      "amount_inr": 999,
+      "payment_method": "UPI Prepaid",
+      "status": "processing",
+      "courier": "Pending Dispatch",
+      "tracking_id": null,
+      "ordered_at": "2026-12-15T11:00:00+05:30",
+      "eta": "2026-12-18",
+      "delivery_city": "Pune",
+      "notes": "Order packed at warehouse, not yet handed over to courier"
+    },
+    {
+      "order_id": "ORD-104",
+      "customer_name": "Neha Patel",
+      "phone_number": "+910000000104",
+      "item_name": "DesiPods Pro ANC Earbuds",
+      "amount_inr": 2499,
+      "payment_method": "Cash on Delivery",
+      "status": "shipped",
+      "courier": "XpressBees",
+      "tracking_id": "XB44510293",
+      "ordered_at": "2026-12-13T09:40:00+05:30",
+      "eta": "2026-12-16",
+      "delivery_city": "Ahmedabad",
+      "notes": "Out for transit from Surat hub"
+    }
+  ],
+  "products": [
+    {
+      "sku": "SKU-EAR-01",
+      "name": "DesiPods Pro ANC Earbuds",
+      "category": "Audio",
+      "price_inr": 2499,
+      "cod_available": true,
+      "warranty_months": 12,
+      "in_stock": true,
+      "delivery_days": "2-4 business days across India",
+      "highlights": "Active Noise Cancellation (35dB), 40h total playback, IPX5 sweat resistant, USB-C fast charging."
+    },
+    {
+      "sku": "SKU-WTC-02",
+      "name": "Vastra SmartWatch Neo",
+      "category": "Wearables",
+      "price_inr": 3299,
+      "cod_available": true,
+      "warranty_months": 12,
+      "in_stock": true,
+      "delivery_days": "3-5 business days across India",
+      "highlights": "1.43-inch AMOLED display, Bluetooth calling, SpO2 & heart-rate tracking, 7-day battery."
+    },
+    {
+      "sku": "SKU-CHG-03",
+      "name": "MagCharge 20W Fast Adapter + Cable",
+      "category": "Accessories",
+      "price_inr": 999,
+      "cod_available": false,
+      "warranty_months": 6,
+      "in_stock": true,
+      "delivery_days": "2-3 business days across India",
+      "highlights": "BIS-certified 20W PD adapter with braided USB-C cable. Prepaid/UPI only (no COD under Rs 1000)."
+    }
+  ],
+  "tickets": []
+}

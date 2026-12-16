@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.n8n/
+data/runtime-store.json
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/
+coverage/
+tmp/

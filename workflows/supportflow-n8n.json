@@ -1,0 +1,104 @@
+{
+  "name": "SupportFlow AI - Autonomous Support Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supportflow-events",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "SupportFlow Event Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "ticket_escalated",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Escalated"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "ticket_resolved_followup",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "FollowUp"
+            }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      },
+      "id": "route-event",
+      "name": "Route Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nreturn [{ json: {\n  status: 'owner_alert_prepared',\n  ticket_id: body.ticket?.ticket_id,\n  order_id: body.ticket?.order_id,\n  owner_phone: body.owner_phone,\n  message: `Escalation Alert (${body.ticket?.ticket_id}): ${body.ticket?.customer_name} reported ${body.ticket?.summary}`\n}}];"
+      },
+      "id": "prepare-owner-alert",
+      "name": "Prepare Owner Escalation Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nreturn [{ json: {\n  status: 'followup_dispatched',\n  ticket_id: body.ticket?.ticket_id,\n  customer_phone: body.ticket?.phone_number,\n  message: `Hi ${body.ticket?.customer_name}, your ticket ${body.ticket?.ticket_id} is resolved (${body.resolution_note}). Reply YES if everything is good!`\n}}];"
+      },
+      "id": "prepare-followup",
+      "name": "Prepare Customer Follow-Up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nreturn [{ json: {\n  status: 'audit_logged',\n  event: body.event,\n  timestamp: body.timestamp\n}}];"
+      },
+      "id": "audit-log",
+      "name": "Audit Standard Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 460]
+    }
+  ],
+  "connections": {
+    "SupportFlow Event Webhook": {
+      "main": [[{ "node": "Route Event Type", "type": "main", "index": 0 }]]
+    },
+    "Route Event Type": {
+      "main": [
+        [{ "node": "Prepare Owner Escalation Alert", "type": "main", "index": 0 }],
+        [{ "node": "Prepare Customer Follow-Up", "type": "main", "index": 0 }],
+        [{ "node": "Audit Standard Event", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
