@@ -222,22 +222,71 @@ export function createKippsClient(config = {}) {
     return { ok: true, fields: fieldResults, tags: tagResults };
   }
 
-  async function sendWhatsAppTemplate({ to, template_name, parameters = {}, template_components = null }) {
+  async function sendWhatsAppTemplate({ to, template_name, parameters, template_components = null }) {
     if (!to || !template_name) {
       return { ok: false, skipped: true, reason: 'Both `to` and `template_name` are required' };
     }
-    const payload = {
+
+    const basePayload = {
       to: normalizePhone(to),
       template_name,
-      parameters,
       ...(agentUuid ? { agent_uuid: agentUuid } : {}),
       ...(whatsappNumber ? { whatsapp_number: whatsappNumber } : {}),
-      ...(template_components ? { template_components } : {}),
     };
-    return request('/integrations/whatsapp-agent/send-template/', {
-      method: 'POST',
-      body: payload,
-    });
+
+    const bodyComp = Array.isArray(template_components)
+      ? template_components.find((c) => String(c?.type).toLowerCase() === 'body')
+      : null;
+    const bodyTexts = Array.isArray(bodyComp?.parameters)
+      ? bodyComp.parameters.map((p) => (typeof p === 'string' ? p : String(p?.text ?? '')))
+      : null;
+
+    if (parameters || !bodyTexts) {
+      return request('/integrations/whatsapp-agent/send-template/', {
+        method: 'POST',
+        body: {
+          ...basePayload,
+          ...(parameters ? { parameters } : {}),
+          ...(template_components ? { template_components } : {}),
+        },
+      });
+    }
+
+    const attempts = [
+      {
+        endpoint: '/integrations/whatsapp-agent/send-template/',
+        body: { ...basePayload, parameters: { body: bodyTexts } },
+      },
+      {
+        endpoint: '/integrations/whatsapp-agent/send-template/',
+        body: {
+          ...basePayload,
+          parameters: { body: bodyTexts.map((text) => ({ type: 'text', text })) },
+        },
+      },
+      {
+        endpoint: '/integrations/external/whatsapp/send-template/',
+        body: {
+          to: normalizePhone(to),
+          template_name,
+          ...(agentUuid ? { agent_uuid: agentUuid } : {}),
+          parameters: { body: bodyTexts },
+          template_components,
+        },
+      },
+    ];
+
+    let lastResult = null;
+    for (const attempt of attempts) {
+      lastResult = await request(attempt.endpoint, {
+        method: 'POST',
+        body: attempt.body,
+      });
+      if (lastResult.ok || lastResult.skipped || lastResult.status !== 400) {
+        return lastResult;
+      }
+    }
+    return lastResult;
   }
 
   async function triggerCampaignWebhook({ campaignUuid, contact }) {

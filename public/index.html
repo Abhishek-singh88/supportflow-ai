@@ -106,11 +106,16 @@
     }
 
     async function resolveTicket(ticketId) {
-      await fetch(`/api/tickets/${ticketId}/resolve`, {
+      const res = await fetch(`/api/tickets/${ticketId}/resolve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ resolution_note: 'Replacement courier dispatched & refund approved' })
       });
+      const data = await res.json();
+      console.log('Resolve & Follow-Up result:', data);
+      if (data.kipps_followup && !data.kipps_followup.ok) {
+        alert('Ticket resolved in CMS & n8n! Note on WhatsApp template: ' + JSON.stringify(data.kipps_followup.error || data.kipps_followup.reason || data.kipps_followup));
+      }
       await refresh();
     }
 

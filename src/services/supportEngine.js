@@ -8,6 +8,15 @@ function splitName(fullName = '') {
   };
 }
 
+function resolveEffectivePhone(phoneNumber, order) {
+  if (phoneNumber) return normalizePhone(phoneNumber);
+  const rawFallback = order?.phone_number || '';
+  if (process.env.DEMO_CUSTOMER_PHONE && rawFallback.startsWith('+910000000')) {
+    return normalizePhone(process.env.DEMO_CUSTOMER_PHONE);
+  }
+  return normalizePhone(rawFallback);
+}
+
 export async function emitN8nEvent(eventType, payload, fetchImpl = fetch) {
   const webhookUrl = process.env.N8N_WEBHOOK_URL;
   if (!webhookUrl) {
@@ -32,7 +41,7 @@ export async function emitN8nEvent(eventType, payload, fetchImpl = fetch) {
 export function createSupportEngine({ store, kipps, notifyN8n = emitN8nEvent }) {
   async function checkOrderStatus({ order_id, phone_number, customer_name, language = 'en' }) {
     const order = store.findOrder({ orderId: order_id, phoneNumber: phone_number });
-    const effectivePhone = normalizePhone(phone_number || order?.phone_number);
+    const effectivePhone = resolveEffectivePhone(phone_number, order);
     const effectiveName = customer_name || order?.customer_name;
     const { first_name, last_name } = splitName(effectiveName);
 
@@ -174,7 +183,7 @@ export function createSupportEngine({ store, kipps, notifyN8n = emitN8nEvent }) 
     language = 'en',
   }) {
     const order = store.findOrder({ orderId: order_id, phoneNumber: phone_number });
-    const effectivePhone = normalizePhone(phone_number || order?.phone_number);
+    const effectivePhone = resolveEffectivePhone(phone_number, order);
     const effectiveName = customer_name || order?.customer_name || 'WhatsApp Customer';
     const { first_name, last_name } = splitName(effectiveName);
 
@@ -211,11 +220,10 @@ export function createSupportEngine({ store, kipps, notifyN8n = emitN8nEvent }) 
             to: ownerPhone,
             template_name: ownerTemplate,
             parameters: {
-              ticket_id: ticket.ticket_id,
-              customer_name: effectiveName,
-              phone_number: effectivePhone,
-              order_id: ticket.order_id || 'N/A',
-              summary: ticket.summary,
+              body_1: ticket.ticket_id,
+              body_2: effectiveName,
+              body_3: ticket.order_id || 'N/A',
+              body_4: ticket.summary,
             },
           })
         : {
@@ -283,24 +291,27 @@ export function createSupportEngine({ store, kipps, notifyN8n = emitN8nEvent }) 
         },
       });
     } else if (process.env.KIPPS_FOLLOWUP_TEMPLATE && ticket.phone_number) {
+      const bodyParams = [ticket.customer_name, ticket.ticket_id, resolution_note].map((v) => ({
+        type: 'text',
+        text: String(v),
+      }));
       followupResult = await kipps.sendWhatsAppTemplate({
         to: ticket.phone_number,
         template_name: process.env.KIPPS_FOLLOWUP_TEMPLATE,
-        parameters: {
-          customer_name: ticket.customer_name,
-          ticket_id: ticket.ticket_id,
-          resolution_note,
-        },
+        template_components: [{ type: 'body', parameters: bodyParams }],
       });
     }
 
     store.markTicketFollowupSent(ticket.ticket_id);
+    console.log('[Kipps FollowUp]', JSON.stringify(followupResult));
     store.logActivity({
       step: 'FOLLOW_UP',
       action: 'resolve_and_followup',
       ticket_id: ticket.ticket_id,
       phone_number: ticket.phone_number,
       cms_synced: Boolean(cmsResult?.ok && !cmsResult?.skipped),
+      followup_ok: Boolean(followupResult?.ok),
+      followup_detail: followupResult?.ok ? 'Sent via Kipps WhatsApp' : (followupResult?.reason || followupResult?.error?.detail || followupResult?.status || 'Logged'),
     });
 
     const n8nResult = await notifyN8n('ticket_resolved_followup', {

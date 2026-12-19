@@ -20,7 +20,7 @@ flowchart LR
 
 | Step | Purpose | Kipps API / Feature Used |
 | :--- | :--- | :--- |
-| **WhatsApp Agent** | Natural language, Hindi/Hinglish, voice notes & product photo analysis | Kipps WhatsApp AI Agent + `fx Functions` (`API Function`, `Assign to Human Agent`, `Send WhatsApp Notification`) |
+| **WhatsApp Agent** | Natural language, Hindi/Hinglish, voice notes, images & store FAQ | Kipps WhatsApp AI Agent + Knowledge Base (`data/store-policy.md`) + `fx Functions` (`API Function`) |
 | **SAVE (Kipps CMS)** | Lookup, create/update contacts, custom fields & tags | `GET /api/v1/contacts/view-details/{phone_number}/`, `POST /api/v1/contacts/contacts/`, `PATCH /api/v1/contacts/contacts/{id}/` |
 | **Schema Setup** | Provision custom fields (`last_order_id`, `support_status`, `ticket_id`, `preferred_language`) & tags | `POST /api/v1/contacts/custom-fields/`, `POST /api/v1/contacts/tags/` |
 | **FOLLOW-UP** | Trigger post-resolution follow-up messages | `POST /integrations/whatsapp-agent/send-template/` & `POST /campaign/webhook/{campaign_uuid}/inbound/` |
@@ -34,9 +34,10 @@ flowchart LR
    ```
    Fill in `KIPPS_API_KEY` (from Kipps Dashboard → **Developers**) in `.env`.
 
-2. **Initialize Kipps CMS custom fields & tags:**
+2. **Initialize Kipps CMS custom fields & tags (and verify WhatsApp templates):**
    ```bash
    npm run setup:kipps
+   npm run check:wa
    ```
 
 3. **Run the SupportFlow AI backend & Ops Console:**
@@ -72,3 +73,4 @@ flowchart LR
 2. **Order Cancellation:** *"Cancel order ORD-103"* → Eligible (`processing`), auto-cancels & tags `cancelled` vs. `ORD-104` (`shipped`) → politely declines & offers escalation.
 3. **Product FAQ:** *"Do you have COD on DesiPods Pro?"* → Returns price, warranty, and COD availability.
 4. **Escalation & Follow-Up:** *"ORD-101 shows delivered but I didn't receive it!"* → Creates ticket `TKT-1001`, tags Kipps CMS `escalated`, alerts owner, and clicking **Resolve & Follow-Up** in the Ops Console marks `resolved` and triggers automated customer follow-up.
+5. **Voice Notes & Image Understanding (Bonus):** Send a Hindi/Hinglish voice note or a damaged product photo on WhatsApp — Kipps transcribes/analyzes it and invokes `supportflow_action` automatically.

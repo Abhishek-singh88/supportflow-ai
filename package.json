@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "setup:kipps": "node scripts/setup-kipps-cms.js",
+    "check:wa": "node scripts/check-whatsapp.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
