@@ -11,7 +11,7 @@ function splitName(fullName = '') {
 function resolveEffectivePhone(phoneNumber, order) {
   if (phoneNumber) return normalizePhone(phoneNumber);
   const rawFallback = order?.phone_number || '';
-  if (process.env.DEMO_CUSTOMER_PHONE && rawFallback.startsWith('+910000000')) {
+  if (process.env.DEMO_CUSTOMER_PHONE && (!rawFallback || rawFallback.startsWith('+910000000'))) {
     return normalizePhone(process.env.DEMO_CUSTOMER_PHONE);
   }
   return normalizePhone(rawFallback);
@@ -102,7 +102,7 @@ export function createSupportEngine({ store, kipps, notifyN8n = emitN8nEvent }) 
   }) {
     const result = store.cancelOrder({ orderId: order_id, phoneNumber: phone_number, reason });
     const order = result.order;
-    const effectivePhone = normalizePhone(phone_number || order?.phone_number);
+    const effectivePhone = resolveEffectivePhone(phone_number, order);
     const { first_name, last_name } = splitName(customer_name || order?.customer_name);
 
     const tag = result.ok ? 'cancelled' : 'cancellation-denied';
@@ -143,7 +143,7 @@ export function createSupportEngine({ store, kipps, notifyN8n = emitN8nEvent }) 
 
   async function searchProducts({ query, phone_number, customer_name, language = 'en' }) {
     const matches = store.searchProducts(query);
-    const effectivePhone = normalizePhone(phone_number);
+    const effectivePhone = resolveEffectivePhone(phone_number, null);
     const { first_name, last_name } = splitName(customer_name);
 
     const cmsResult = effectivePhone
